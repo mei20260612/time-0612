@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>綠意食光 Green Bite - 蔬食簡餐</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', 'Noto Sans TC', serif;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
+
+    <div id="app" class="flex flex-col min-h-screen" v-cloak>
+        <!-- 導覽列 -->
+        <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M12 3a9 9 0 0 1 9 9M12 3a9 9 0 0 0-9 9m9 9a9 9 0 0 0 9-9m-9 9a9 9 0 0 1-9-9" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c1.5 3 1.5 6 0 9m0-9C10.5 6 10.5 9 12 12m0 0c1.5 3 1.5 6 0 9m0-9c-1.5 3-1.5 6 0 9" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight flex items-center gap-1.5">
+                            綠意食光 <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">純素友善</span>
+                        </h1>
+                        <p class="text-xs text-stone-500 font-serif-title tracking-wider">GREEN BITE BISTRO</p>
+                    </div>
+                </div>
+
+                <!-- 手機版購物車按鈕 -->
+                <button @click="cartOpen = true" class="lg:hidden relative p-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+                    </svg>
+                    <span v-if="totalItemsCount > 0" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-xs font-bold w-5.5 h-5.5 flex items-center justify-center rounded-full border-2 border-white scale-90 sm:scale-100">
+                        {{ totalItemsCount }}
+                    </span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 主宣傳Banner -->
+        <section class="relative bg-emerald-950 text-white py-16 sm:py-24 overflow-hidden">
+            <div class="absolute inset-0 opacity-15">
+                <!-- 抽象背景裝飾 -->
+                <div class="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-emerald-500 blur-3xl"></div>
+                <div class="absolute top-1/2 right-10 w-60 h-60 rounded-full bg-lime-400 blur-3xl"></div>
+            </div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                <span class="inline-block px-3 py-1 bg-emerald-800/80 rounded-full text-xs text-emerald-300 font-semibold uppercase tracking-widest mb-4">Healthy & Delicious</span>
+                <h2 class="text-3xl sm:text-5xl font-bold font-serif-title mb-4 sm:mb-6 leading-tight">
+                    用大自然最純粹的色彩<br class="sm:hidden">，療癒您的日常
+                </h2>
+                <p class="text-sm sm:text-base text-emerald-200/90 max-w-xl mx-auto font-light leading-relaxed">
+                    精選當季有機小農食材、全手工精心慢磨調味。我們相信，蔬食不僅是一種飲食選擇，更是一場優雅的生活美學。
+                </p>
+            </div>
+        </section>
+
+        <!-- 主體內容區 (選單與購物車) -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div class="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
+                
+                <!-- 左側：菜單區 -->
+                <div class="lg:col-span-8">
+                    <!-- 分類篩選頁籤 -->
+                    <div class="flex flex-wrap gap-2 mb-8 bg-stone-100 p-1.5 rounded-2xl">
+                        <button 
+                            v-for="cat in categories" 
+                            :key="cat.id"
+                            @click="activeCategory = cat.id"
+                            :class="[
+                                'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 flex items-center gap-2',
+                                activeCategory === cat.id 
+                                ? 'bg-white text-emerald-800 shadow-sm font-semibold' 
+                                : 'text-stone-500 hover:text-stone-800 hover:bg-white/50'
+                            ]"
+                        >
+                            <span>{{ cat.icon }}</span>
+                            {{ cat.name }}
+                        </button>
+                    </div>
+
+                    <!-- 菜單列表 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div 
+                            v-for="item in filteredMenu" 
+                            :key="item.id"
+                            class="bg-white rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all duration-300 flex flex-col overflow-hidden group"
+                        >
+                            <!-- 商品圖片 (SVG 替代) -->
+                            <div class="relative h-44 bg-stone-100 flex items-center justify-center overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-tr from-emerald-50/20 to-lime-50/20"></div>
+                                <!-- 蔬食圖示或美觀背景 -->
+                                <span class="text-6xl transform group-hover:scale-110 transition-transform duration-300 select-none">{{ item.emoji }}</span>
+                                <!-- 飲食標籤 -->
+                                <span 
+                                    :class="[
+                                        'absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm',
+                                        item.tag === '全素' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
+                                    ]"
+                                >
+                                    {{ item.tag }}
+                                </span>
+                            </div>
+
+                            <!-- 商品資訊 -->
+                            <div class="p-5 flex-grow flex flex-col justify-between">
+                                <div>
+                                    <h3 class="text-lg font-bold text-stone-950 mb-1 group-hover:text-emerald-800 transition-colors">
+                                        {{ item.name }}
+                                    </h3>
+                                    <p class="text-xs text-stone-500 line-clamp-2 mb-4 leading-relaxed h-8">
+                                        {{ item.description }}
+                                    </p>
+                                </div>
+                                <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                                    <span class="text-lg font-extrabold text-stone-900">
+                                        NT$ {{ item.price }}
+                                    </span>
+                                    <button 
+                                        @click="addToCart(item)"
+                                        class="px-4 py-2 bg-stone-900 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition-all duration-200 flex items-center gap-1 hover:shadow-lg hover:shadow-emerald-100"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                        </svg>
+                                        加入購物車
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：桌機版購物車 (lg以上顯示) -->
+                <div class="hidden lg:block lg:col-span-4 sticky top-24">
+                    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 flex flex-col max-h-[calc(100vh-8rem)]">
+                        <div class="flex items-center justify-between pb-4 border-b border-stone-200 mb-4">
+                            <h3 class="text-lg font-bold text-stone-950 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-emerald-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                                </svg>
+                                點餐清單
+                            </h3>
+                            <button @click="clearCart" v-if="cart.length > 0" class="text-xs text-stone-400 hover:text-red-500 transition-colors">
+                                清空全部
+                            </button>
+                        </div>
+
+                        <!-- 購物車列表 -->
+                        <div class="flex-grow overflow-y-auto pr-1 mb-4 space-y-4 max-h-[350px]">
+                            <div v-if="cart.length === 0" class="py-12 text-center text-stone-400">
+                                <span class="text-4xl block mb-2">🥗</span>
+                                <p class="text-sm">購物車內尚無餐點</p>
+                                <p class="text-xs text-stone-400 mt-1">快去挑選一些好吃的吧！</p>
+                            </div>
+                            
+                            <!-- 單個購物車項目 -->
+                            <div v-for="cartItem in cart" :key="cartItem.item.id" class="flex items-center justify-between gap-3 bg-stone-50 p-3 rounded-xl border border-stone-100">
+                                <div class="flex-grow">
+                                    <h4 class="text-sm font-semibold text-stone-900">{{ cartItem.item.name }}</h4>
+                                    <p class="text-xs text-stone-500 mt-0.5">NT$ {{ cartItem.item.price }}</p>
+                                </div>
+                                <div class="flex items-center space-x-2.5">
+                                    <button @click="updateQty(cartItem.item.id, -1)" class="w-6 h-6 rounded bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 flex items-center justify-center font-bold text-xs">-</button>
+                                    <span class="text-xs font-bold text-stone-800 min-w-4 text-center">{{ cartItem.quantity }}</span>
+                                    <button @click="updateQty(cartItem.item.id, 1)" class="w-6 h-6 rounded bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 flex items-center justify-center font-bold text-xs">+</button>
+                                </div>
+                                <div class="text-right min-w-[70px]">
+                                    <span class="text-sm font-bold text-stone-900">NT$ {{ cartItem.item.price * cartItem.quantity }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 結帳金額統計 -->
+                        <div class="border-t border-stone-100 pt-4 space-y-2.5">
+                            <div class="flex justify-between text-xs text-stone-500">
+                                <span>商品小計</span>
+                                <span>NT$ {{ cartSubtotal }}</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-stone-500">
+                                <span>服務費 (10%)</span>
+                                <span>NT$ {{ cartTax }}</span>
+                            </div>
+                            <div class="flex justify-between text-base font-extrabold text-stone-950 pt-2 border-t border-stone-100/70">
+                                <span>總計金額</span>
+                                <span class="text-emerald-700">NT$ {{ cartTotal }}</span>
+                            </div>
+                        </div>
+
+                        <!-- 結帳按鈕 -->
+                        <button 
+                            @click="openCheckout" 
+                            :disabled="cart.length === 0"
+                            class="w-full mt-6 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-200 disabled:cursor-not-allowed text-white font-semibold rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-emerald-100"
+                        >
+                            <span>前往結帳</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- 手機版購物車抽屜 (drawer) -->
+        <div v-if="cartOpen" class="fixed inset-0 z-50 lg:hidden overflow-hidden" role="dialog" aria-modal="true">
+            <!-- 遮罩背景 -->
+            <div class="absolute inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity" @click="cartOpen = false"></div>
+            
+            <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+                <div class="w-screen max-w-md bg-white flex flex-col h-full shadow-2xl rounded-l-3xl overflow-hidden">
+                    <!-- 標頭 -->
+                    <div class="px-6 py-5 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+                        <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-emerald-600">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                            </svg>
+                            餐點確認 ({{ totalItemsCount }} 件)
+                        </h3>
+                        <button @click="cartOpen = false" class="text-stone-400 hover:text-stone-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- 購物車列表 -->
+                    <div class="flex-grow overflow-y-auto p-6 space-y-4">
+                        <div v-if="cart.length === 0" class="py-24 text-center text-stone-400">
+                            <span class="text-5xl block mb-2">🥗</span>
+                            <p class="text-base font-semibold">購物車內尚無餐點</p>
+                            <p class="text-xs text-stone-400 mt-1">快去菜單裡挑選美味簡餐吧！</p>
+                        </div>
+
+                        <div v-for="cartItem in cart" :key="cartItem.item.id" class="flex items-center justify-between gap-3 bg-stone-50 p-4 rounded-2xl border border-stone-100">
+                            <div class="flex-grow">
+                                <h4 class="text-sm font-bold text-stone-900">{{ cartItem.item.name }}</h4>
+                                <p class="text-xs text-stone-500 mt-0.5">NT$ {{ cartItem.item.price }}</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <button @click="updateQty(cartItem.item.id, -1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 flex items-center justify-center font-bold text-sm shadow-xs">-</button>
+                                <span class="text-sm font-bold text-stone-800 min-w-4 text-center">{{ cartItem.quantity }}</span>
+                                <button @click="updateQty(cartItem.item.id, 1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 flex items-center justify-center font-bold text-sm shadow-xs">+</button>
+                            </div>
+                            <div class="text-right min-w-[70px]">
+                                <span class="text-sm font-extrabold text-stone-900">NT$ {{ cartItem.item.price * cartItem.quantity }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 結帳與金額 -->
+                    <div class="border-t border-stone-200 p-6 bg-stone-50 space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs text-stone-500">
+                                <span>商品小計</span>
+                                <span>NT$ {{ cartSubtotal }}</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-stone-500">
+                                <span>服務費 (10%)</span>
+                                <span>NT$ {{ cartTax }}</span>
+                            </div>
+                            <div class="flex justify-between text-lg font-extrabold text-stone-950 pt-2 border-t border-stone-200/60">
+                                <span>總計金額</span>
+                                <span class="text-emerald-700 text-xl">NT$ {{ cartTotal }}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button @click="clearCart" v-if="cart.length > 0" class="px-4 py-3 border border-stone-300 text-stone-600 rounded-xl text-sm font-medium hover:bg-stone-100 transition-colors">
+                                清空
+                            </button>
+                            <button 
+                                @click="openCheckout" 
+                                :disabled="cart.length === 0"
+                                class="flex-grow py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-200 disabled:cursor-not-allowed text-white font-semibold rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-2"
+                            >
+                                <span>前往結帳</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 結帳表單彈出視窗 (Modal) -->
+        <div v-if="checkoutModal" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-6 sm:px-6">
+            <div class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity" @click="checkoutModal = false"></div>
+
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-lg w-full z-10 transform transition-all border border-stone-100">
+                <div class="px-6 py-5 bg-stone-50 border-b border-stone-200 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-stone-900">填寫訂購人資訊</h3>
+                    <button @click="checkoutModal = false" class="text-stone-400 hover:text-stone-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <form @submit.prevent="submitOrder" class="p-6 space-y-4">
+                    <!-- 姓名 -->
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">訂購人姓名 <span class="text-red-500">*</span></label>
+                        <input 
+                            type="text" 
+                            required 
+                            v-model="customerInfo.name"
+                            placeholder="例如：王小明"
+                            class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all"
+                        >
+                    </div>
+
+                    <!-- 電話 -->
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">聯絡電話 <span class="text-red-500">*</span></label>
+                        <input 
+                            type="tel" 
+                            required 
+                            v-model="customerInfo.phone"
+                            placeholder="例如：0912345678"
+                            class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all"
+                        >
+                    </div>
+
+                    <!-- 用餐方式 -->
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">用餐方式 <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button 
+                                type="button"
+                                @click="customerInfo.diningType = '內用'"
+                                :class="[
+                                    'py-2.5 rounded-xl text-sm font-semibold transition-all border flex items-center justify-center gap-2',
+                                    customerInfo.diningType === '內用'
+                                    ? 'bg-emerald-50 border-emerald-600 text-emerald-800 ring-2 ring-emerald-500/10'
+                                    : 'border-stone-200 text-stone-600 hover:bg-stone-50'
+                                ]"
+                            >
+                                🍽️ 內用
+                            </button>
+                            <button 
+                                type="button"
+                                @click="customerInfo.diningType = '外帶'"
+                                :class="[
+                                    'py-2.5 rounded-xl text-sm font-semibold transition-all border flex items-center justify-center gap-2',
+                                    customerInfo.diningType === '外帶'
+                                    ? 'bg-emerald-50 border-emerald-600 text-emerald-800 ring-2 ring-emerald-500/10'
+                                    : 'border-stone-200 text-stone-600 hover:bg-stone-50'
+                                ]"
+                            >
+                                🛍️ 外帶
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 備註 -->
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">特殊備註 (選填)</label>
+                        <textarea 
+                            v-model="customerInfo.notes"
+                            rows="2"
+                            placeholder="例如：不吃香菜、少冰、醬多..."
+                            class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none transition-all resize-none"
+                        ></textarea>
+                    </div>
+
+                    <!-- 費用確認摘要 -->
+                    <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200/60 mt-2 space-y-1.5">
+                        <div class="flex justify-between text-xs text-stone-500">
+                            <span>已選餐點數</span>
+                            <span>{{ totalItemsCount }} 份</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-bold text-stone-800">
+                            <span>支付總金額</span>
+                            <span class="text-emerald-700">NT$ {{ cartTotal }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 提交按鈕 -->
+                    <div class="flex gap-3 pt-2">
+                        <button 
+                            type="button" 
+                            @click="checkoutModal = false"
+                            class="w-1/3 py-3 border border-stone-300 text-stone-600 rounded-xl text-sm font-medium hover:bg-stone-100 transition-colors"
+                        >
+                            取消
+                        </button>
+                        <button 
+                            type="submit"
+                            class="flex-grow py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-all duration-200 hover:shadow-lg hover:shadow-emerald-100"
+                        >
+                            確認送出訂單
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 訂單完成通知與電子收據 (Modal) -->
+        <div v-if="orderConfirmed" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-6 sm:px-6">
+            <div class="fixed inset-0 bg-stone-900/70 backdrop-blur-md transition-opacity"></div>
+
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full z-10 transform transition-all border border-emerald-500/10">
+                <div class="p-6 text-center bg-emerald-50 border-b border-emerald-100 flex flex-col items-center">
+                    <!-- 動態成功打勾動畫圖示 -->
+                    <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center text-white mb-4 shadow-lg shadow-emerald-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-8 h-8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-emerald-950">訂單已成功送出！</h3>
+                    <p class="text-xs text-emerald-700 mt-1">主廚正在精心為您準備餐點...</p>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    <div class="border-b border-dashed border-stone-200 pb-4">
+                        <div class="flex justify-between text-xs text-stone-500 mb-2">
+                            <span>取餐單號</span>
+                            <span class="font-bold text-stone-900 text-sm">#{{ receipt.orderId }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-stone-500 mb-2">
+                            <span>訂購時間</span>
+                            <span class="text-stone-700">{{ receipt.date }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-stone-500 mb-2">
+                            <span>顧客姓名</span>
+                            <span class="text-stone-700 font-medium">{{ receipt.name }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-stone-500">
+                            <span>用餐方式</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">{{ receipt.diningType }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 細項清單 -->
+                    <div>
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider mb-2">餐點明細</h4>
+                        <div class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                            <div v-for="receiptItem in receipt.items" :key="receiptItem.name" class="flex justify-between text-xs text-stone-700">
+                                <span class="truncate pr-4">{{ receiptItem.name }} × {{ receiptItem.qty }}</span>
+                                <span class="font-medium shrink-0">NT$ {{ receiptItem.subtotal }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 最終總計 -->
+                    <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200/60 space-y-1.5">
+                        <div class="flex justify-between text-xs text-stone-500">
+                            <span>商品小計</span>
+                            <span>NT$ {{ receipt.subtotalPrice }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-stone-500">
+                            <span>服務費 (10%)</span>
+                            <span>NT$ {{ receipt.tax }}</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-extrabold text-stone-900 pt-2 border-t border-stone-200/60">
+                            <span>實付總額</span>
+                            <span class="text-emerald-700 text-base">NT$ {{ receipt.total }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 備註備忘 -->
+                    <div v-if="receipt.notes" class="bg-amber-50 p-3 rounded-xl border border-amber-100">
+                        <p class="text-[10px] font-bold text-amber-800 uppercase tracking-wider mb-0.5">備註說明</p>
+                        <p class="text-xs text-amber-900">{{ receipt.notes }}</p>
+                    </div>
+
+                    <!-- 返回菜單按鈕 -->
+                    <button 
+                        @click="closeReceipt"
+                        class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white font-semibold rounded-xl text-sm transition-colors mt-2"
+                    >
+                        好的，返回主畫面
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 頁尾 -->
+        <footer class="bg-stone-900 text-stone-400 py-12 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+                <p class="text-sm">© 2026 綠意食光 Green Bite Bistro. 版權所有.</p>
+                <p class="text-xs text-stone-600">新鮮有機 • 在地小農 • 友善地球</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Vue 應用程式邏輯 -->
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                // 菜單類別定義
+                const categories = [
+                    { id: 'all', name: '全部美味', icon: '🍃' },
+                    { id: 'main', name: '蔬食主餐', icon: '🍲' },
+                    { id: 'side', name: '精選副食', icon: '🥗' },
+                    { id: 'drink', name: '舒活茶飲', icon: '🍹' }
+                ];
+
+                // 豐富精緻的蔬食簡餐菜單資料
+                const menu = [
+                    {
+                        id: 1,
+                        name: '羅勒青醬堅果義大利麵',
+                        description: '主廚特製九層塔與松子慢磨成醬，搭配Q彈義大利直麵與烤南瓜、核桃碎，口感濃郁有層次。',
+                        price: 260,
+                        category: 'main',
+                        tag: '全素',
+                        emoji: '🍝'
+                    },
+                    {
+                        id: 2,
+                        name: '藜麥酪梨能量烤彩椒碗',
+                        description: '高營養超級食物藜麥與紅豆為基底，佐以現切熟成酪梨、彩椒、毛豆仁與輕盈香檸醬油。',
+                        price: 240,
+                        category: 'main',
+                        tag: '全素',
+                        emoji: '🥑'
+                    },
+                    {
+                        id: 3,
+                        name: '奶油松露野菇野米燉飯',
+                        description: '香濃進口燕麥奶與松露醬燉煮香菇、杏鮑菇，搭配微脆口野米與現刨植物起司。',
+                        price: 280,
+                        category: 'main',
+                        tag: '蛋奶素',
+                        emoji: '🍛'
+                    },
+                    {
+                        id: 4,
+                        name: '泰式酸辣天貝口袋餅',
+                        description: '高蛋白天貝拌炒泰式香料，塞入生菜與口袋餅中，微辣清爽十分開胃。',
+                        price: 220,
+                        category: 'main',
+                        tag: '全素',
+                        emoji: '🥙'
+                    },
+                    {
+                        id: 5,
+                        name: '鹽酥香椒杏鮑菇',
+                        description: '杏鮑菇裹上極薄脆粉酥炸，撒上獨家黃金比例中草藥胡椒鹽，外酥內多汁。',
+                        price: 120,
+                        category: 'side',
+                        tag: '全素',
+                        emoji: '🍄'
+                    },
+                    {
+                        id: 6,
+                        name: '地中海繽紛烤時蔬溫沙拉',
+                        description: '爐烤鮮脆節瓜、花椰菜、小番茄與甜椒，淋上巴薩米克醋膏與特級冷壓初榨橄欖油。',
+                        price: 160,
+                        category: 'side',
+                        tag: '全素',
+                        emoji: '🥗'
+                    },
+                    {
+                        id: 7,
+                        name: '小農鮮奶黑糖燕麥拿鐵',
+                        description: '選用在地優質鮮乳搭配慢熬黑糖與焙炒燕麥丁，溫潤醇厚，兼具飽足感。',
+                        price: 100,
+                        category: 'drink',
+                        tag: '蛋奶素',
+                        emoji: '🥛'
+                    },
+                    {
+                        id: 8,
+                        name: '宇治抹茶奇亞籽燕麥布丁',
+                        description: '奇亞籽吸飽濃郁日本宇治抹茶與低脂燕麥奶，鋪上微蜜紅豆泥，香甜不膩。',
+                        price: 120,
+                        category: 'drink',
+                        tag: '全素',
+                        emoji: '🍮'
+                    }
+                ];
+
+                // 狀態管理
+                const activeCategory = ref('all');
+                const cart = ref([]);
+                const cartOpen = ref(false);
+                const checkoutModal = ref(false);
+                const orderConfirmed = ref(false);
+
+                // 顧客資訊欄位
+                const customerInfo = ref({
+                    name: '',
+                    phone: '',
+                    diningType: '內用', // 預設內用
+                    notes: ''
+                });
+
+                // 收據資料
+                const receipt = ref({
+                    orderId: '',
+                    date: '',
+                    name: '',
+                    diningType: '',
+                    items: [],
+                    subtotalPrice: 0,
+                    tax: 0,
+                    total: 0,
+                    notes: ''
+                });
+
+                // 篩選後的菜單項目
+                const filteredMenu = computed(() => {
+                    if (activeCategory.value === 'all') return menu;
+                    return menu.filter(item => item.category === activeCategory.value);
+                });
+
+                // 購物車加入邏輯
+                const addToCart = (item) => {
+                    const existingItem = cart.value.find(cartItem => cartItem.item.id === item.id);
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        cart.value.push({
+                            item: item,
+                            quantity: 1
+                        });
+                    }
+                };
+
+                // 購物車增減與刪除
+                const updateQty = (id, change) => {
+                    const existingItem = cart.value.find(cartItem => cartItem.item.id === id);
+                    if (existingItem) {
+                        existingItem.quantity += change;
+                        // 若數量為0則移除
+                        if (existingItem.quantity <= 0) {
+                            cart.value = cart.value.filter(cartItem => cartItem.item.id !== id);
+                        }
+                    }
+                };
+
+                // 清空購物車
+                const clearCart = () => {
+                    cart.value = [];
+                };
+
+                // 計算金額
+                const cartSubtotal = computed(() => {
+                    return cart.value.reduce((sum, cartItem) => sum + (cartItem.item.price * cartItem.quantity), 0);
+                });
+
+                const cartTax = computed(() => {
+                    return Math.round(cartSubtotal.value * 0.1);
+                });
+
+                const cartTotal = computed(() => {
+                    return cartSubtotal.value + cartTax.value;
+                });
+
+                const totalItemsCount = computed(() => {
+                    return cart.value.reduce((sum, cartItem) => sum + cartItem.quantity, 0);
+                });
+
+                // 打開結帳表單
+                const openCheckout = () => {
+                    if (cart.value.length === 0) return;
+                    checkoutModal.value = true;
+                };
+
+                // 提交訂單
+                const submitOrder = () => {
+                    // 產生一個模擬的取餐序號
+                    const randomId = Math.floor(1000 + Math.random() * 9000);
+                    const now = new Date();
+                    const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                    // 將當前狀態封存至收據
+                    receipt.value = {
+                        orderId: randomId,
+                        date: formattedDate,
+                        name: customerInfo.value.name,
+                        diningType: customerInfo.value.diningType,
+                        items: cart.value.map(c => ({
+                            name: c.item.name,
+                            qty: c.quantity,
+                            subtotal: c.item.price * c.quantity
+                        })),
+                        subtotalPrice: cartSubtotal.value,
+                        tax: cartTax.value,
+                        total: cartTotal.value,
+                        notes: customerInfo.value.notes
+                    };
+
+                    // 關閉結帳視窗與手機購物車，打開收據
+                    checkoutModal.value = false;
+                    cartOpen.value = false;
+                    orderConfirmed.value = true;
+                };
+
+                // 結束收據閱讀，重設購物車與表單
+                const closeReceipt = () => {
+                    cart.value = [];
+                    customerInfo.value = {
+                        name: '',
+                        phone: '',
+                        diningType: '內用',
+                        notes: ''
+                    };
+                    orderConfirmed.value = false;
+                };
+
+                return {
+                    categories,
+                    menu,
+                    activeCategory,
+                    filteredMenu,
+                    cart,
+                    cartOpen,
+                    checkoutModal,
+                    orderConfirmed,
+                    customerInfo,
+                    receipt,
+                    addToCart,
+                    updateQty,
+                    clearCart,
+                    cartSubtotal,
+                    cartTax,
+                    cartTotal,
+                    totalItemsCount,
+                    openCheckout,
+                    submitOrder,
+                    closeReceipt
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
